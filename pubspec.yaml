@@ -60,11 +60,17 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets\images\frieren.jpg
-    - assets\images\frieren1.jpg
-    - assets\images\frieren3.jpg
-    - assets\images\frieren7.avif
-
+    - assets/images/nongmui.jpg
+    - assets/images/nongmui2.jpg
+    - assets/images/nongmui3.jpg
+    - assets/images/nongmui4.jpg
+    - assets/images/nongmui5.jpg
+    - assets/images/nongmui6.jpg    
+    - assets/images/nongmui7.jpg
+    - assets/images/nongmui8.jpg
+    - assets/images/tanjiro.jpg
+    - assets/images/shinobu.jpg
+    - assets/images/giyu.jpg
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 
