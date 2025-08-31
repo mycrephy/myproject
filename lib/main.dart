@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:introduction_screen/introduction_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'screens/intro_screen.dart';
 import 'screens/home_screen.dart';
 
-void main() {
+bool show = true;
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  show = prefs.getBool('ON_BOARDING') ?? true;
+
   runApp(const MyApp());
 }
 
@@ -13,8 +22,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Galleria App',
-      home: HomeScreen(), 
+      title: 'Onboarding Demo',
+      home: OnBoardingPage(),
     );
   }
 }
