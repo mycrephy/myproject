@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:galleria_app/screens/signup_screen.dart';
 import 'package:introduction_screen/introduction_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math';
 
 import 'home_screen.dart';
+import 'signup_screen.dart';  // เพิ่มการนำเข้า SignUpPage
+import 'signin_screen.dart';  // เพิ่มการนำเข้า SignInPage
 
 class OnBoardingPage extends StatefulWidget {
   const OnBoardingPage({super.key});
@@ -12,17 +15,14 @@ class OnBoardingPage extends StatefulWidget {
   _OnBoardingPageState createState() => _OnBoardingPageState();
 }
 
-class _OnBoardingPageState extends State<OnBoardingPage>
-    with SingleTickerProviderStateMixin {
+class _OnBoardingPageState extends State<OnBoardingPage> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   final PageController _pageController = PageController();
 
   @override
   void initState() {
     super.initState();
-    _controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 8))
-          ..repeat(); // หมุนวนต่อเนื่อง
+    _controller = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat();
   }
 
   @override
@@ -39,20 +39,17 @@ class _OnBoardingPageState extends State<OnBoardingPage>
     Navigator.pushReplacement(
       context,
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) => const HomeScreen(),
-        transitionsBuilder: (_, anim, __, child) =>
-            FadeTransition(opacity: anim, child: child),
+        pageBuilder: (_, __, ___) => SignUpPage(),  // นำทางไปหน้า SignUpPage
+        transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: anim, child: child),
         transitionDuration: const Duration(milliseconds: 800),
       ),
     );
   }
 
-  // Gradient Text
-  Widget buildGradientText(String text,
-      {double fontSize = 26, FontWeight fontWeight = FontWeight.bold}) {
+  Widget buildGradientText(String text, {double fontSize = 26, FontWeight fontWeight = FontWeight.bold}) {
     return ShaderMask(
       shaderCallback: (bounds) => const LinearGradient(
-        colors: [Colors.cyanAccent, Colors.blueAccent, Colors.deepPurpleAccent],
+        colors: [Colors.white, Colors.white],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ).createShader(Rect.fromLTWH(0, 0, bounds.width, bounds.height)),
@@ -62,7 +59,7 @@ class _OnBoardingPageState extends State<OnBoardingPage>
         style: TextStyle(
           fontSize: fontSize,
           fontWeight: fontWeight,
-          color: Colors.white,
+          color: Colors.black,
           fontFamily: 'SawarabiMincho',
           shadows: const [
             Shadow(blurRadius: 8, color: Colors.black45, offset: Offset(0, 2)),
@@ -72,7 +69,6 @@ class _OnBoardingPageState extends State<OnBoardingPage>
     );
   }
 
-  // Profile Image Floating
   Widget buildAnimatedProfileImage(String assetPath) {
     return Center(
       child: AnimatedBuilder(
@@ -87,19 +83,9 @@ class _OnBoardingPageState extends State<OnBoardingPage>
               padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [
-                    Colors.cyanAccent,
-                    Colors.blueAccent,
-                    Colors.deepPurpleAccent
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: Colors.black,
                 boxShadow: const [
-                  BoxShadow(
-                      color: Colors.black38, blurRadius: 12, offset: Offset(0, 4)),
-                  BoxShadow(color: Colors.cyanAccent, blurRadius: 30, spreadRadius: 2),
+                  BoxShadow(color: Colors.black38, blurRadius: 12, offset: Offset(0, 4)),
                 ],
               ),
               child: ClipOval(
@@ -117,10 +103,9 @@ class _OnBoardingPageState extends State<OnBoardingPage>
     );
   }
 
-  // เพิ่ม Parallax Effect
   Widget buildParallaxImage(String assetPath, double pageOffset) {
     return Transform.translate(
-      offset: Offset(40 * pageOffset, 0), // ขยับตามการเลื่อน
+      offset: Offset(40 * pageOffset, 0),
       child: buildAnimatedProfileImage(assetPath),
     );
   }
@@ -129,21 +114,19 @@ class _OnBoardingPageState extends State<OnBoardingPage>
   Widget build(BuildContext context) {
     final List<PageViewModel> pages = [
       PageViewModel(
-        titleWidget: buildGradientText("The Mist of Stillness"),
-        body:
-            "Muichiro Tokito, the Mist Hashira — calm, quiet, and mysterious.",
+        titleWidget: buildGradientText("Welcome to Our App!"),
+        body: "Choose your favorite characters and create your own collection!",
         image: AnimatedBuilder(
           animation: _pageController,
           builder: (context, child) {
-            return buildParallaxImage('assets/images/muichiro.gif',
-                _pageController.hasClients ? _pageController.page ?? 0 : 0);
+            return buildParallaxImage('assets/images/muichiro.gif', _pageController.hasClients ? _pageController.page ?? 0 : 0);
           },
         ),
         decoration: const PageDecoration(
-          pageColor: Colors.transparent,
+          pageColor: Colors.white,
           bodyTextStyle: TextStyle(
             fontSize: 16,
-            color: Colors.white70,
+            color: Colors.black,
             fontStyle: FontStyle.italic,
             shadows: [
               Shadow(blurRadius: 5, color: Colors.black45, offset: Offset(0, 0)),
@@ -152,20 +135,19 @@ class _OnBoardingPageState extends State<OnBoardingPage>
         ),
       ),
       PageViewModel(
-        titleWidget: buildGradientText("Power Through Memory"),
-        body: "Even with lost memories, he fights with unwavering resolve.",
+        titleWidget: buildGradientText("Create Your Personal Collection"),
+        body: "Organize your favorite characters into themed collections.",
         image: AnimatedBuilder(
           animation: _pageController,
           builder: (context, child) {
-            return buildParallaxImage('assets/images/muichiro1.gif',
-                _pageController.hasClients ? _pageController.page ?? 0 : 0);
+            return buildParallaxImage('assets/images/muichiro1.gif', _pageController.hasClients ? _pageController.page ?? 0 : 0);
           },
         ),
         decoration: const PageDecoration(
-          pageColor: Colors.transparent,
+          pageColor: Colors.white,
           bodyTextStyle: TextStyle(
             fontSize: 16,
-            color: Colors.white70,
+            color: Colors.black,
             fontStyle: FontStyle.italic,
             shadows: [
               Shadow(blurRadius: 5, color: Colors.black45, offset: Offset(0, 0)),
@@ -174,20 +156,19 @@ class _OnBoardingPageState extends State<OnBoardingPage>
         ),
       ),
       PageViewModel(
-        titleWidget: buildGradientText("Enter the Mist Realm"),
-        body: "Step into the drifting world of mist and silence.",
+        titleWidget: buildGradientText("Share and Connect with Friends"),
+        body: "Share your character collections with friends and connect with others who have similar tastes!",
         image: AnimatedBuilder(
           animation: _pageController,
           builder: (context, child) {
-            return buildParallaxImage('assets/images/muichiro2.gif',
-                _pageController.hasClients ? _pageController.page ?? 0 : 0);
+            return buildParallaxImage('assets/images/muichiro2.gif', _pageController.hasClients ? _pageController.page ?? 0 : 0);
           },
         ),
         decoration: const PageDecoration(
-          pageColor: Colors.transparent,
+          pageColor: Colors.white,
           bodyTextStyle: TextStyle(
             fontSize: 16,
-            color: Colors.white70,
+            color: Colors.black,
             fontStyle: FontStyle.italic,
             shadows: [
               Shadow(blurRadius: 5, color: Colors.black45, offset: Offset(0, 0)),
@@ -199,23 +180,9 @@ class _OnBoardingPageState extends State<OnBoardingPage>
 
     return Stack(
       children: [
-        // Background Image
-        Positioned.fill(
-          child: Image.asset(
-            'assets/images/mist_bg.png',
-            fit: BoxFit.cover,
-          ),
-        ),
-        // Gradient Overlay
         Positioned.fill(
           child: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.black54, Colors.transparent],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
+            color: Colors.black,
           ),
         ),
         IntroductionScreen(
@@ -225,7 +192,7 @@ class _OnBoardingPageState extends State<OnBoardingPage>
             size: const Size(10, 10),
             activeSize: const Size(22, 10),
             color: Colors.white38,
-            activeColor: Colors.cyanAccent,
+            activeColor: Colors.white,
             activeShape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(25),
             ),
@@ -243,14 +210,14 @@ class _OnBoardingPageState extends State<OnBoardingPage>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Colors.cyan, Colors.blue]),
+                color: Colors.black,
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: const [
-                  BoxShadow(color: Colors.cyanAccent, blurRadius: 12)
+                  BoxShadow(color: Colors.black, blurRadius: 12)
                 ],
               ),
               child: const Text(
-                "Enter",
+                "Get Started",  // เปลี่ยนข้อความจาก "Enter" เป็น "Get Started"
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -263,9 +230,9 @@ class _OnBoardingPageState extends State<OnBoardingPage>
           skip: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Colors.cyan, Colors.blue]),
+              color: Colors.black,
               borderRadius: BorderRadius.circular(16),
-              boxShadow: const [BoxShadow(color: Colors.cyanAccent, blurRadius: 8)],
+              boxShadow: const [BoxShadow(color: Colors.black, blurRadius: 8)],
             ),
             child: const Text(
               "Skip",
@@ -285,9 +252,9 @@ class _OnBoardingPageState extends State<OnBoardingPage>
             child: Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Colors.cyan, Colors.blue]),
+                color: Colors.black,
                 shape: BoxShape.circle,
-                boxShadow: const [BoxShadow(color: Colors.cyanAccent, blurRadius: 8)],
+                boxShadow: const [BoxShadow(color: Colors.black, blurRadius: 8)],
               ),
               child: const Icon(Icons.arrow_forward_ios, size: 18, color: Colors.white),
             ),
