@@ -1,218 +1,888 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
+import 'dart:ui';
 import 'package:galleria_app/screens/home_screen.dart';
 import 'home_screen.dart';  // นำเข้า HomePage
 import 'signup_screen.dart';  // นำเข้า SignUpPage
+import 'package:firebase_auth/firebase_auth.dart'; // เพิ่ม import นี้ด้านบน
 
-class SignInPage extends StatelessWidget {
-  // ตัวควบคุม TextEditingController สำหรับ email และ password
+class SignInPage extends StatefulWidget {
+  @override
+  _SignInPageState createState() => _SignInPageState();
+}
+
+class _SignInPageState extends State<SignInPage> with TickerProviderStateMixin {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  
+  bool _rememberMe = false;
+  late AnimationController _fadeController;
+  late AnimationController _slideController;
+  late AnimationController _floatingController;
+  late AnimationController _particleController;
+  late AnimationController _glowController;
+  late Animation<double> _fadeAnimation;
+  late Animation<Offset> _slideAnimation;
+  late Animation<double> _floatingAnimation;
+  late Animation<double> _particleAnimation;
+  late Animation<double> _glowAnimation;
+  
+  List<Particle> particles = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _setupAnimations();
+    _generateParticles();
+  }
+
+  void _setupAnimations() {
+    _fadeController = AnimationController(duration: Duration(milliseconds: 1800), vsync: this);
+    _slideController = AnimationController(duration: Duration(milliseconds: 1500), vsync: this);
+    _floatingController = AnimationController(duration: Duration(milliseconds: 3000), vsync: this);
+    _particleController = AnimationController(duration: Duration(milliseconds: 8000), vsync: this);
+    _glowController = AnimationController(duration: Duration(milliseconds: 2000), vsync: this);
+    
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
+    );
+    
+    _slideAnimation = Tween<Offset>(begin: Offset(0, 0.5), end: Offset.zero).animate(
+      CurvedAnimation(parent: _slideController, curve: Curves.elasticOut),
+    );
+    
+    _floatingAnimation = Tween<double>(begin: -10, end: 10).animate(
+      CurvedAnimation(parent: _floatingController, curve: Curves.easeInOut),
+    );
+    
+    _particleAnimation = Tween<double>(begin: 0, end: 1).animate(_particleController);
+    _glowAnimation = Tween<double>(begin: 0.5, end: 1.0).animate(
+      CurvedAnimation(parent: _glowController, curve: Curves.easeInOut),
+    );
+    
+    // เริ่ม animations
+    _fadeController.forward();
+    _slideController.forward();
+    _floatingController.repeat(reverse: true);
+    _particleController.repeat();
+    _glowController.repeat(reverse: true);
+  }
+
+  void _generateParticles() {
+    for (int i = 0; i < 20; i++) {
+      particles.add(Particle());
+    }
+  }
+
+  @override
+  void dispose() {
+    _fadeController.dispose();
+    _slideController.dispose();
+    _floatingController.dispose();
+    _particleController.dispose();
+    _glowController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,  // กำหนดพื้นหลังเป็นสีขาว
-      appBar: AppBar(
-        backgroundColor: Colors.black,  // เปลี่ยนสีของ AppBar ให้เป็นสีดำ
-        elevation: 0,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Center(  // จัดตำแหน่งเนื้อหากลางหน้าจอ
-          child: SingleChildScrollView(  // ให้ Scroll View หากหน้าจอเล็ก
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // เพิ่มรูปภาพโปรไฟล์
-                _buildProfileImage(),
-                const SizedBox(height: 30),
-                
-                // ปรับหัวข้อ Sign In ให้สวยและเด่น
-                _buildHeaderText("Log into your account"),
-                const SizedBox(height: 30),
-                
-                // ช่องกรอกข้อมูล - Email
-                _buildTextField(
-                  controller: _emailController,
-                  label: 'Email',
-                  icon: Icons.email,
-                  obscureText: false,
-                ),
-                const SizedBox(height: 20),
-                
-                // ช่องกรอกข้อมูล - Password
-                _buildTextField(
-                  controller: _passwordController,
-                  label: 'Password',
-                  icon: Icons.lock,
-                  obscureText: true,
-                ),
-                const SizedBox(height: 30),
-
-                // ข้อตกลง - Checkbox
-                Row(
-                  children: [
-                    Checkbox(
-                      value: true,
-                      onChanged: (bool? value) {},
-                      activeColor: Colors.black,
-                    ),
-                    const Text(
-                      "Remember me",
-                      style: TextStyle(color: Colors.black),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 30),
-
-                // ปุ่ม Log In
-                _buildButton(
-                  text: 'Log In',
-                  onPressed: () {
-                    // เมื่อกดปุ่ม Log In ไปหน้า Home
-                    _handleLogin(context);
-                  },
-                ),
-                const SizedBox(height: 16),
-
-                // ปุ่มไปหน้า Sign Up
-                _buildTextButton(
-                  text: 'Don’t have an account? Sign Up',
-                  onPressed: () {
-                    // ใช้ Navigator.push เพื่อไปหน้า Sign Up
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => SignUpPage()),
-                    );
-                  },
-                ),
-              ],
-            ),
+      backgroundColor: Colors.black,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment.topCenter,
+            radius: 2.0,
+            colors: [
+              Color(0xFF1a1a1a),
+              Color(0xFF0a0a0a),
+              Colors.black,
+            ],
           ),
         ),
-      ),
-      bottomNavigationBar: Container(
-        color: Colors.black,  // สีของแถบเป็นสีดำ
-        height: 60,  // ความสูงของแถบ
-        child: Center(
-          child: Text(
-            '© 2024 Your Company',  // ข้อความลิขสิทธิ์
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-          ),
+        child: Stack(
+          children: [
+            _buildAnimatedBackground(),
+            _buildParticleField(),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Center(
+                  child: SingleChildScrollView(
+                    child: FadeTransition(
+                      opacity: _fadeAnimation,
+                      child: SlideTransition(
+                        position: _slideAnimation,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            _buildFloatingProfileImage(),
+                            const SizedBox(height: 40),
+                            _buildGlowingHeaderText("Welcome Back"),
+                            const SizedBox(height: 8),
+                            _buildSubHeaderText("Log into your account"),
+                            const SizedBox(height: 40),
+                            _buildNeonSocialButtons(),
+                            const SizedBox(height: 30),
+                            _buildGlowingDivider(),
+                            const SizedBox(height: 30),
+                            _buildGlassTextField(
+                              controller: _emailController,
+                              label: 'Email Address',
+                              icon: Icons.email_outlined,
+                              obscureText: false,
+                            ),
+                            const SizedBox(height: 20),
+                            _buildGlassTextField(
+                              controller: _passwordController,
+                              label: 'Password',
+                              icon: Icons.lock_outline_rounded,
+                              obscureText: true,
+                            ),
+                            const SizedBox(height: 20),
+                            _buildRememberMeAndForgot(),
+                            const SizedBox(height: 35),
+                            _buildHolographicButton(),
+                            const SizedBox(height: 20),
+                            _buildGlowingSignUpLink(),
+                            const SizedBox(height: 30),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
-  // ฟังก์ชั่นที่ใช้สร้างช่องกรอกข้อมูล
-  Widget _buildTextField({
+
+  Widget _buildAnimatedBackground() {
+    return AnimatedBuilder(
+      animation: _particleAnimation,
+      builder: (context, child) {
+        return CustomPaint(
+          painter: BackgroundPainter(_particleAnimation.value),
+          size: Size.infinite,
+        );
+      },
+    );
+  }
+
+  Widget _buildParticleField() {
+    return AnimatedBuilder(
+      animation: _particleAnimation,
+      builder: (context, child) {
+        return CustomPaint(
+          painter: ParticlePainter(particles, _particleAnimation.value),
+          size: Size.infinite,
+        );
+      },
+    );
+  }
+
+  Widget _buildFloatingProfileImage() {
+    return AnimatedBuilder(
+      animation: _floatingAnimation,
+      builder: (context, child) {
+        return Transform.translate(
+          offset: Offset(0, _floatingAnimation.value),
+          child: TweenAnimationBuilder<double>(
+            duration: Duration(milliseconds: 1500),
+            tween: Tween(begin: 0.0, end: 1.0),
+            builder: (context, value, child) {
+              return Transform.scale(
+                scale: value,
+                child: Container(
+                  width: 140,
+                  height: 140,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.white.withOpacity(0.3),
+                        blurRadius: 30,
+                        spreadRadius: 5,
+                      ),
+                      BoxShadow(
+                        color: Colors.green.withOpacity(0.2),
+                        blurRadius: 40,
+                        spreadRadius: 10,
+                      ),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/images/photo2.png',
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              colors: [Colors.grey[700]!, Colors.grey[900]!],
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.person,
+                            size: 60,
+                            color: Colors.white.withOpacity(0.8),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildGlowingHeaderText(String text) {
+    return AnimatedBuilder(
+      animation: _glowAnimation,
+      builder: (context, child) {
+        return ShaderMask(
+          shaderCallback: (bounds) => LinearGradient(
+            colors: [
+              Colors.white,
+              Colors.green.withOpacity(0.8),
+              Colors.blue.withOpacity(0.6),
+            ],
+          ).createShader(bounds),
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 38,
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
+              letterSpacing: -1,
+              shadows: [
+                Shadow(
+                  blurRadius: 20 * _glowAnimation.value,
+                  color: Colors.white.withOpacity(0.5),
+                  offset: Offset(0, 0),
+                ),
+                Shadow(
+                  blurRadius: 30 * _glowAnimation.value,
+                  color: Colors.green.withOpacity(0.3),
+                  offset: Offset(0, 0),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSubHeaderText(String text) {
+    return ShaderMask(
+      shaderCallback: (bounds) => LinearGradient(
+        colors: [Colors.grey[300]!, Colors.grey[500]!],
+      ).createShader(bounds),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 16,
+          color: Colors.white,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 1,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNeonSocialButtons() {
+    return Column(
+      children: [
+        _buildNeonSocialButton(
+          text: 'Continue with Google',
+          icon: Icons.g_mobiledata,
+          gradientColors: [Colors.white, Colors.grey[200]!],
+          shadowColor: Colors.white,
+          textColor: Colors.black87,
+          onPressed: () => _showSnackBar('Google login coming soon!'),
+        ),
+        SizedBox(height: 15),
+        _buildNeonSocialButton(
+          text: 'Continue with GitHub',
+          icon: Icons.code,
+          gradientColors: [Colors.grey[800]!, Colors.black],
+          shadowColor: Colors.grey[400]!,
+          textColor: Colors.white,
+          onPressed: () => _showSnackBar('GitHub login coming soon!'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNeonSocialButton({
+    required String text,
+    required IconData icon,
+    required List<Color> gradientColors,
+    required Color shadowColor,
+    required Color textColor,
+    required VoidCallback onPressed,
+  }) {
+    return Container(
+      width: double.infinity,
+      height: 60,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: shadowColor.withOpacity(0.2),
+            blurRadius: 15,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: ElevatedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, color: textColor, size: 26),
+        label: Text(
+          text,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: textColor,
+            letterSpacing: 0.5,
+          ),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        ),
+      ).decorated(
+        gradient: LinearGradient(colors: gradientColors),
+        borderRadius: BorderRadius.circular(20),
+      ),
+    );
+  }
+
+  Widget _buildGlowingDivider() {
+    return AnimatedBuilder(
+      animation: _glowAnimation,
+      builder: (context, child) {
+        return Row(
+          children: [
+            Expanded(
+              child: Container(
+                height: 1,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.transparent,
+                      Colors.white.withOpacity(0.3 * _glowAnimation.value),
+                      Colors.green.withOpacity(0.2 * _glowAnimation.value),
+                    ],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.white.withOpacity(0.2 * _glowAnimation.value),
+                      blurRadius: 10,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.2),
+                    width: 1,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.white.withOpacity(0.1 * _glowAnimation.value),
+                      blurRadius: 15,
+                    ),
+                  ],
+                ),
+                child: Text(
+                  'OR',
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.8),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                    letterSpacing: 2,
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Container(
+                height: 1,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.green.withOpacity(0.2 * _glowAnimation.value),
+                      Colors.white.withOpacity(0.3 * _glowAnimation.value),
+                      Colors.transparent,
+                    ],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.white.withOpacity(0.2 * _glowAnimation.value),
+                      blurRadius: 10,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildGlassTextField({
     required TextEditingController controller,
     required String label,
     required IconData icon,
     required bool obscureText,
   }) {
-    return TextField(
-      controller: controller,
-      obscureText: obscureText,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-        prefixIcon: Icon(icon, color: Colors.black),
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Colors.black, width: 1.5),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Colors.black, width: 1.5),
-        ),
-      ),
-    );
-  }
-
-  // ปุ่ม Log In
-  Widget _buildButton({required String text, required VoidCallback onPressed}) {
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.black,
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(30),
-        ),
-        shadowColor: Colors.black,
-        elevation: 5,
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-      ),
-    );
-  }
-
-  // ปุ่ม TextButton สำหรับไปหน้า Sign Up
-  Widget _buildTextButton({required String text, required VoidCallback onPressed}) {
-    return TextButton(
-      onPressed: onPressed,
-      child: Text(
-        text,
-        style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-      ),
-    );
-  }
-
-  // เพิ่มรูปภาพโปรไฟล์ที่ด้านบน
-  Widget _buildProfileImage() {
-    return Center(
-      child: ClipOval(
-        child: Image.asset(
-          'assets/images/photo2.png', // ใช้ path ของรูปภาพที่คุณต้องการ
-          width: 220,
-          height: 220,
-          fit: BoxFit.cover,
-        ),
-      ),
-    );
-  }
-
-  // ปรับหัวข้อ Log into your account ให้สวยและเด่น
-  Widget _buildHeaderText(String text) {
-    return Text(
-      text,
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        fontSize: 32,  // ขนาดฟอนต์ใหญ่ขึ้น
-        fontWeight: FontWeight.bold,  // ข้อความหนาขึ้น
-        color: Colors.black,
-        shadows: [
-          Shadow(
-            blurRadius: 10,
-            color: Colors.black.withOpacity(0.5),
-            offset: const Offset(0, 4),
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.white.withOpacity(0.1),
+            blurRadius: 15,
+            offset: Offset(0, 5),
           ),
         ],
       ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.2),
+                width: 1,
+              ),
+            ),
+            child: TextField(
+              controller: controller,
+              obscureText: obscureText,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: Colors.white,
+              ),
+              decoration: InputDecoration(
+                labelText: label,
+                labelStyle: TextStyle(
+                  color: Colors.white.withOpacity(0.7),
+                  fontWeight: FontWeight.w500,
+                  fontSize: 16,
+                ),
+                prefixIcon: Container(
+                  margin: EdgeInsets.all(12),
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Colors.white.withOpacity(0.2), Colors.white.withOpacity(0.1)],
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.white.withOpacity(0.1),
+                        blurRadius: 10,
+                      ),
+                    ],
+                  ),
+                  child: Icon(icon, color: Colors.white, size: 20),
+                ),
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
-  // ฟังก์ชั่นตรวจสอบการเข้าสู่ระบบ
-  void _handleLogin(BuildContext context) {
-    String email = _emailController.text;
+  Widget _buildRememberMeAndForgot() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Row(
+          children: [
+            AnimatedBuilder(
+              animation: _glowAnimation,
+              builder: (context, child) {
+                return GestureDetector(
+                  onTap: () => setState(() => _rememberMe = !_rememberMe),
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: _rememberMe 
+                            ? Colors.green.withOpacity(0.8)
+                            : Colors.white.withOpacity(0.3),
+                        width: 2,
+                      ),
+                      gradient: _rememberMe
+                          ? LinearGradient(colors: [Colors.green, Colors.blue.withOpacity(0.7)])
+                          : null,
+                      boxShadow: _rememberMe
+                          ? [
+                              BoxShadow(
+                                color: Colors.green.withOpacity(0.3 * _glowAnimation.value),
+                                blurRadius: 15,
+                                spreadRadius: 2,
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: _rememberMe
+                        ? Icon(Icons.check, color: Colors.white, size: 16)
+                        : null,
+                  ),
+                );
+              },
+            ),
+            SizedBox(width: 12),
+            GestureDetector(
+              onTap: () => setState(() => _rememberMe = !_rememberMe),
+              child: Text(
+                'Remember me',
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.8),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+        GestureDetector(
+          onTap: () => _showSnackBar('Forgot password feature coming soon!'),
+          child: Container(
+            padding: EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(
+                color: Colors.orange.withOpacity(0.3),
+                width: 1,
+              ),
+            ),
+            child: Text(
+              'Forgot Password?',
+              style: TextStyle(
+                color: Colors.orange.withOpacity(0.9),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHolographicButton() {
+    return AnimatedBuilder(
+      animation: _glowAnimation,
+      builder: (context, child) {
+        return Container(
+          width: double.infinity,
+          height: 65,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(25),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.green.withOpacity(0.3 * _glowAnimation.value),
+                blurRadius: 25,
+                spreadRadius: 5,
+              ),
+              BoxShadow(
+                color: Colors.blue.withOpacity(0.2 * _glowAnimation.value),
+                blurRadius: 35,
+                spreadRadius: 8,
+              ),
+            ],
+          ),
+          child: ElevatedButton(
+            onPressed: () => _handleLogin(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              shadowColor: Colors.transparent,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+            ),
+            child: Text(
+              'Log In',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                letterSpacing: 1,
+                shadows: [
+                  Shadow(
+                    blurRadius: 10,
+                    color: Colors.white.withOpacity(0.5),
+                  ),
+                ],
+              ),
+            ),
+          ).decorated(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.green.withOpacity(0.8),
+                Colors.blue.withOpacity(0.6),
+                Colors.green.withOpacity(0.8),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(25),
+            border: Border.all(color: Colors.white.withOpacity(0.2)),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildGlowingSignUpLink() {
+    return AnimatedBuilder(
+      animation: _glowAnimation,
+      builder: (context, child) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'Don\'t have an account? ',
+              style: TextStyle(
+                color: Colors.white.withOpacity(0.7),
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  PageRouteBuilder(
+                    pageBuilder: (context, animation, secondaryAnimation) => SignUpPage(),
+                    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                      return SlideTransition(
+                        position: animation.drive(
+                          Tween(begin: Offset(1.0, 0.0), end: Offset.zero)
+                            .chain(CurveTween(curve: Curves.easeInOut)),
+                        ),
+                        child: FadeTransition(opacity: animation, child: child),
+                      );
+                    },
+                    transitionDuration: Duration(milliseconds: 800),
+                  ),
+                );
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(
+                    color: Colors.green.withOpacity(0.3),
+                    width: 1,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.green.withOpacity(0.2 * _glowAnimation.value),
+                      blurRadius: 15,
+                    ),
+                  ],
+                ),
+                child: Text(
+                  'Sign Up',
+                  style: TextStyle(
+                    color: Colors.green.withOpacity(0.9),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _handleLogin(BuildContext context) async {
+    String email = _emailController.text.trim();
     String password = _passwordController.text;
 
-    // ทำการตรวจสอบ email และ password (ที่นี่ใช้แค่ตัวอย่าง)
-    if (email.isNotEmpty && password.isNotEmpty) {
-      // ถ้าผู้ใช้กรอกข้อมูลถูกต้อง นำไปหน้า Home
+    if (email.isEmpty || password.isEmpty) {
+      _showSnackBar('Please fill in all fields');
+      return;
+    }
+
+    if (password.length < 6) {
+      _showSnackBar('Password must be at least 6 characters');
+      return;
+    }
+
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      _showSnackBar('Login complete');
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => HomeScreen()),
+        PageRouteBuilder(
+          pageBuilder: (context, animation, secondaryAnimation) => HomeScreen(),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            return FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: animation.drive(
+                  Tween(begin: 0.8, end: 1.0)
+                    .chain(CurveTween(curve: Curves.easeOut)),
+                ),
+                child: child,
+              ),
+            );
+          },
+          transitionDuration: Duration(milliseconds: 1000),
+        ),
       );
-    } else {
-      // ถ้าข้อมูลไม่ครบ หรือไม่ถูกต้อง ให้แสดงข้อความเตือน
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill in all fields')),
+    } on FirebaseAuthException catch (e) {
+      String errorMsg;
+      switch (e.code) {
+        case 'user-not-found':
+          errorMsg = 'ไม่พบผู้ใช้งานนี้';
+          break;
+        case 'wrong-password':
+          errorMsg = 'รหัสผ่านไม่ถูกต้อง';
+          break;
+        case 'invalid-email':
+          errorMsg = 'อีเมลไม่ถูกต้อง';
+          break;
+        default:
+          errorMsg = 'เกิดข้อผิดพลาด: ${e.message}';
+      }
+      _showSnackBar(errorMsg);
+    } catch (e) {
+      _showSnackBar('เกิดข้อผิดพลาด: ${e.toString()}');
+    }
+  }
+
+  void _showSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: TextStyle(fontWeight: FontWeight.w600, color: Colors.white),
+        ),
+        backgroundColor: Colors.black.withOpacity(0.8),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        margin: EdgeInsets.all(16),
+      ),
+    );
+  }
+}
+
+class Particle {
+  late double x, y, vx, vy, size, opacity;
+  late Color color;
+
+  Particle() {
+    reset();
+  }
+
+  void reset() {
+    x = math.Random().nextDouble();
+    y = math.Random().nextDouble();
+    vx = (math.Random().nextDouble() - 0.5) * 0.002;
+    vy = (math.Random().nextDouble() - 0.5) * 0.002;
+    size = math.Random().nextDouble() * 3 + 1;
+    opacity = math.Random().nextDouble() * 0.5 + 0.2;
+    color = [Colors.white, Colors.green, Colors.blue][math.Random().nextInt(3)];
+  }
+
+  void update() {
+    x += vx;
+    y += vy;
+    if (x < 0 || x > 1 || y < 0 || y > 1) reset();
+  }
+}
+
+class ParticlePainter extends CustomPainter {
+  final List<Particle> particles;
+  final double animationValue;
+
+  ParticlePainter(this.particles, this.animationValue);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var particle in particles) {
+      particle.update();
+      
+      final paint = Paint()
+        ..color = particle.color.withOpacity(particle.opacity * 0.6)
+        ..style = PaintingStyle.fill;
+
+      canvas.drawCircle(
+        Offset(particle.x * size.width, particle.y * size.height),
+        particle.size,
+        paint,
       );
     }
   }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+}
+
+class BackgroundPainter extends CustomPainter {
+  final double animationValue;
+
+  BackgroundPainter(this.animationValue);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..style = PaintingStyle.stroke;
+    
+    // Draw animated grid
+    paint.color = Colors.white.withOpacity(0.05);
+    paint.strokeWidth = 0.5;
+    
+    double spacing = 50;
+    double offset = (animationValue * spacing) % spacing;
+    
+    for (double i = -spacing + offset; i < size.width + spacing; i += spacing) {
+      canvas.drawLine(Offset(i, 0), Offset(i, size.height), paint);
+    }
+    
+    for (double i = -spacing + offset; i < size.height + spacing; i += spacing) {
+      canvas.drawLine(Offset(0, i), Offset(size.width, i), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }

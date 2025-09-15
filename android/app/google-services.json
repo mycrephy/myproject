@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1018165964323",
+    "project_id": "flutterauth-351d3",
+    "storage_bucket": "flutterauth-351d3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1018165964323:android:75f9e7ec235d83542b8b96",
+        "android_client_info": {
+          "package_name": "com.example.galleria_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyArAXB6QrSOiH7Gtq45GQwTg-5oMttp9QE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

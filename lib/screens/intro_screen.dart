@@ -5,8 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math';
 
 import 'home_screen.dart';
-import 'signup_screen.dart';  // เพิ่มการนำเข้า SignUpPage
-import 'signin_screen.dart';  // เพิ่มการนำเข้า SignInPage
+import 'signup_screen.dart';
+import 'signin_screen.dart';
 
 class OnBoardingPage extends StatefulWidget {
   const OnBoardingPage({super.key});
@@ -15,19 +15,45 @@ class OnBoardingPage extends StatefulWidget {
   _OnBoardingPageState createState() => _OnBoardingPageState();
 }
 
-class _OnBoardingPageState extends State<OnBoardingPage> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
+class _OnBoardingPageState extends State<OnBoardingPage> with TickerProviderStateMixin {
+  AnimationController? _floatingController;
+  AnimationController? _fadeController;
+  AnimationController? _scaleController;
+  AnimationController? _backgroundController;
   final PageController _pageController = PageController();
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat();
+    
+    // Initialize controllers safely
+    _floatingController = AnimationController(
+      vsync: this, 
+      duration: const Duration(seconds: 4)
+    )..repeat();
+    
+    _fadeController = AnimationController(
+      vsync: this, 
+      duration: const Duration(seconds: 2)
+    )..repeat(reverse: true);
+    
+    _scaleController = AnimationController(
+      vsync: this, 
+      duration: const Duration(seconds: 3)
+    )..repeat();
+    
+    _backgroundController = AnimationController(
+      vsync: this, 
+      duration: const Duration(seconds: 15)
+    )..repeat();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _floatingController?.dispose();
+    _fadeController?.dispose();
+    _scaleController?.dispose();
+    _backgroundController?.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -39,61 +65,99 @@ class _OnBoardingPageState extends State<OnBoardingPage> with SingleTickerProvid
     Navigator.pushReplacement(
       context,
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) => SignUpPage(),  // นำทางไปหน้า SignUpPage
-        transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: anim, child: child),
-        transitionDuration: const Duration(milliseconds: 800),
-      ),
-    );
-  }
-
-  Widget buildGradientText(String text, {double fontSize = 26, FontWeight fontWeight = FontWeight.bold}) {
-    return ShaderMask(
-      shaderCallback: (bounds) => const LinearGradient(
-        colors: [Colors.white, Colors.white],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ).createShader(Rect.fromLTWH(0, 0, bounds.width, bounds.height)),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: fontSize,
-          fontWeight: fontWeight,
-          color: Colors.black,
-          fontFamily: 'SawarabiMincho',
-          shadows: const [
-            Shadow(blurRadius: 8, color: Colors.black45, offset: Offset(0, 2)),
-          ],
+        pageBuilder: (_, __, ___) => SignUpPage(),
+        transitionsBuilder: (_, anim, __, child) => SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(1.0, 0.0),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(
+            parent: anim,
+            curve: Curves.easeInOutCubic,
+          )),
+          child: FadeTransition(opacity: anim, child: child),
         ),
+        transitionDuration: const Duration(milliseconds: 1200),
       ),
     );
   }
 
-  Widget buildAnimatedProfileImage(String assetPath) {
+  Widget buildModernTitle(String text, {double fontSize = 32}) {
+    return AnimatedBuilder(
+      animation: _fadeController ?? AnimationController(vsync: this, duration: Duration.zero),
+      builder: (context, child) {
+        double opacity = _fadeController != null 
+          ? 0.85 + 0.15 * _fadeController!.value 
+          : 1.0;
+          
+        return Opacity(
+          opacity: opacity,
+          child: ShaderMask(
+            shaderCallback: (bounds) => LinearGradient(
+              colors: [
+                Colors.black,
+                Colors.grey.shade800,
+                Colors.black,
+              ],
+              stops: const [0.0, 0.5, 1.0],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ).createShader(Rect.fromLTWH(0, 0, bounds.width, bounds.height)),
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.w300,
+                letterSpacing: 1.5,
+                height: 1.2,
+                color: Colors.black,
+                fontFamily: 'SawarabiMincho',
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget buildAnimatedImage(String assetPath) {
     return Center(
       child: AnimatedBuilder(
-        animation: _controller,
+        animation: _floatingController ?? AnimationController(vsync: this, duration: Duration.zero),
         builder: (context, child) {
-          double offset = 10 * sin(_controller.value * 2 * pi);
+          double floatOffset = _floatingController != null 
+            ? 15 * sin(_floatingController!.value * 2 * pi) 
+            : 0;
+          double scale = _scaleController != null 
+            ? 1 + 0.05 * sin(_scaleController!.value * 2 * pi)
+            : 1.0;
+          
           return Transform.translate(
-            offset: Offset(0, offset),
-            child: Container(
-              width: 230,
-              height: 230,
-              padding: const EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.black,
-                boxShadow: const [
-                  BoxShadow(color: Colors.black38, blurRadius: 12, offset: Offset(0, 4)),
-                ],
-              ),
-              child: ClipOval(
+            offset: Offset(0, floatOffset),
+            child: Transform.scale(
+              scale: scale,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(35),
                 child: Image.asset(
                   assetPath,
-                  width: 220,
-                  height: 220,
+                  width: 280,
+                  height: 280,
                   fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      width: 280,
+                      height: 280,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(35),
+                      ),
+                      child: Icon(
+                        Icons.image_outlined,
+                        size: 80,
+                        color: Colors.grey.shade400,
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -103,10 +167,44 @@ class _OnBoardingPageState extends State<OnBoardingPage> with SingleTickerProvid
     );
   }
 
-  Widget buildParallaxImage(String assetPath, double pageOffset) {
-    return Transform.translate(
-      offset: Offset(40 * pageOffset, 0),
-      child: buildAnimatedProfileImage(assetPath),
+  Widget buildFloatingParticles() {
+    return AnimatedBuilder(
+      animation: _backgroundController ?? AnimationController(vsync: this, duration: Duration.zero),
+      builder: (context, child) {
+        return Stack(
+          children: List.generate(25, (index) {
+            double angle = _backgroundController != null 
+              ? (_backgroundController!.value * 2 * pi) + (index * 0.3)
+              : index * 0.3;
+            double radius = 60 + (index * 15);
+            double x = MediaQuery.of(context).size.width / 2 + cos(angle) * radius;
+            double y = MediaQuery.of(context).size.height / 2 + sin(angle) * radius;
+            
+            double size = 2 + (index % 4);
+            double opacity = 0.15 + (sin(angle) * 0.1);
+            
+            return Positioned(
+              left: x,
+              top: y,
+              child: Container(
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(opacity),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: size,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+        );
+      },
     );
   }
 
@@ -114,157 +212,155 @@ class _OnBoardingPageState extends State<OnBoardingPage> with SingleTickerProvid
   Widget build(BuildContext context) {
     final List<PageViewModel> pages = [
       PageViewModel(
-        titleWidget: buildGradientText("Welcome to Our App!"),
-        body: "Choose your favorite characters and create your own collection!",
-        image: AnimatedBuilder(
-          animation: _pageController,
-          builder: (context, child) {
-            return buildParallaxImage('assets/images/muichiro.gif', _pageController.hasClients ? _pageController.page ?? 0 : 0);
-          },
-        ),
-        decoration: const PageDecoration(
-          pageColor: Colors.white,
-          bodyTextStyle: TextStyle(
-            fontSize: 16,
-            color: Colors.black,
-            fontStyle: FontStyle.italic,
-            shadows: [
-              Shadow(blurRadius: 5, color: Colors.black45, offset: Offset(0, 0)),
-            ],
+        titleWidget: buildModernTitle("Welcome to\nYour Gallery"),
+        bodyWidget: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Text(
+            "Discover and collect your favorite characters in a beautiful, personalized gallery experience.",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey.shade600,
+              fontWeight: FontWeight.w400,
+              height: 1.6,
+              letterSpacing: 0.3,
+            ),
           ),
         ),
+        image: buildAnimatedImage('assets/images/photo3.png'),
+        decoration: const PageDecoration(pageColor: Colors.transparent),
       ),
+      
       PageViewModel(
-        titleWidget: buildGradientText("Create Your Personal Collection"),
-        body: "Organize your favorite characters into themed collections.",
-        image: AnimatedBuilder(
-          animation: _pageController,
-          builder: (context, child) {
-            return buildParallaxImage('assets/images/muichiro1.gif', _pageController.hasClients ? _pageController.page ?? 0 : 0);
-          },
-        ),
-        decoration: const PageDecoration(
-          pageColor: Colors.white,
-          bodyTextStyle: TextStyle(
-            fontSize: 16,
-            color: Colors.black,
-            fontStyle: FontStyle.italic,
-            shadows: [
-              Shadow(blurRadius: 5, color: Colors.black45, offset: Offset(0, 0)),
-            ],
+        titleWidget: buildModernTitle("Curate Your\nCollection"),
+        bodyWidget: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Text(
+            "Organize your characters into stunning collections and create your own unique digital gallery.",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey.shade600,
+              fontWeight: FontWeight.w400,
+              height: 1.6,
+              letterSpacing: 0.3,
+            ),
           ),
         ),
+        image: buildAnimatedImage('assets/images/photo4.png'),
+        decoration: const PageDecoration(pageColor: Colors.transparent),
       ),
+      
       PageViewModel(
-        titleWidget: buildGradientText("Share and Connect with Friends"),
-        body: "Share your character collections with friends and connect with others who have similar tastes!",
-        image: AnimatedBuilder(
-          animation: _pageController,
-          builder: (context, child) {
-            return buildParallaxImage('assets/images/muichiro2.gif', _pageController.hasClients ? _pageController.page ?? 0 : 0);
-          },
-        ),
-        decoration: const PageDecoration(
-          pageColor: Colors.white,
-          bodyTextStyle: TextStyle(
-            fontSize: 16,
-            color: Colors.black,
-            fontStyle: FontStyle.italic,
-            shadows: [
-              Shadow(blurRadius: 5, color: Colors.black45, offset: Offset(0, 0)),
-            ],
+        titleWidget: buildModernTitle("Share &\nConnect"),
+        bodyWidget: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Text(
+            "Share your collections with friends and discover amazing galleries from the community.",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey.shade600,
+              fontWeight: FontWeight.w400,
+              height: 1.6,
+              letterSpacing: 0.3,
+            ),
           ),
         ),
+        image: buildAnimatedImage('assets/images/photo5.png'),
+        decoration: const PageDecoration(pageColor: Colors.transparent),
       ),
     ];
 
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: Container(
-            color: Colors.black,
-          ),
-        ),
-        IntroductionScreen(
-          globalBackgroundColor: Colors.transparent,
-          pages: pages,
-          dotsDecorator: DotsDecorator(
-            size: const Size(10, 10),
-            activeSize: const Size(22, 10),
-            color: Colors.white38,
-            activeColor: Colors.white,
-            activeShape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(25),
-            ),
-          ),
-          showDoneButton: true,
-          done: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) {
-              double scale = 1 + 0.05 * sin(_controller.value * 2 * pi);
-              return Transform.scale(
-                scale: scale,
-                child: child,
-              );
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: const [
-                  BoxShadow(color: Colors.black, blurRadius: 12)
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Stack(
+        children: [
+          // Clean white background with subtle texture
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white,
+                  Colors.grey.shade50,
+                  Colors.white,
                 ],
               ),
+            ),
+          ),
+          
+          // Floating particles
+          buildFloatingParticles(),
+          
+          // Main content
+          IntroductionScreen(
+            globalBackgroundColor: Colors.transparent,
+            pages: pages,
+            dotsDecorator: DotsDecorator(
+              size: const Size(8, 8),
+              activeSize: const Size(24, 8),
+              color: Colors.black.withOpacity(0.2),
+              activeColor: Colors.black,
+              activeShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+            ),
+            showDoneButton: true,
+            done: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(25),
+              ),
               child: const Text(
-                "Get Started",  // เปลี่ยนข้อความจาก "Enter" เป็น "Get Started"
+                "Start",
                 style: TextStyle(
-                  fontWeight: FontWeight.bold,
                   color: Colors.white,
-                  fontSize: 16,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-          ),
-          showSkipButton: true,
-          skip: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.black,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: const [BoxShadow(color: Colors.black, blurRadius: 8)],
-            ),
-            child: const Text(
-              "Skip",
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-            ),
-          ),
-          showNextButton: true,
-          next: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) {
-              double scale = 1 + 0.1 * sin(_controller.value * 2 * pi);
-              return Transform.scale(
-                scale: scale,
-                child: child,
-              );
-            },
-            child: Container(
-              padding: const EdgeInsets.all(6),
+            showSkipButton: true,
+            skip: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
+                border: Border.all(color: Colors.black.withOpacity(0.3)),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Text(
+                "Skip",
+                style: TextStyle(
+                  color: Colors.black87,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            showNextButton: true,
+            next: Container(
+              width: 50,
+              height: 50,
+              decoration: const BoxDecoration(
                 color: Colors.black,
                 shape: BoxShape.circle,
-                boxShadow: const [BoxShadow(color: Colors.black, blurRadius: 8)],
               ),
-              child: const Icon(Icons.arrow_forward_ios, size: 18, color: Colors.white),
+              child: const Icon(
+                Icons.arrow_forward_ios,
+                color: Colors.white,
+                size: 20,
+              ),
             ),
+            onDone: () => onDone(context),
+            onSkip: () => onDone(context),
+            curve: Curves.easeInOutCubic,
+            controlsMargin: const EdgeInsets.all(20),
+            controlsPadding: const EdgeInsets.all(10),
           ),
-          onDone: () => onDone(context),
-          curve: Curves.easeInOut,
-          controlsMargin: const EdgeInsets.all(16),
-          controlsPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
