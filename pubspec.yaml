@@ -30,6 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  http: ^1.2.0   # ใช้สำหรับเรียก API
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -85,6 +86,16 @@ flutter:
     - assets/images/photo3.png
     - assets/images/photo4.png
     - assets/images/photo5.png
+    - assets/images/muishop1.png
+    - assets/images/muishop2.png
+    - assets/images/muishop3.png    
+    - assets/images/muishop4.png
+    - assets/images/muishop5.png
+    - assets/images/muishop6.png
+    - assets/images/muishop7.png
+    - assets/images/muishop8.png
+    - assets/images/muishop9.png
+    - assets/images/muishop10.png
 
     
 

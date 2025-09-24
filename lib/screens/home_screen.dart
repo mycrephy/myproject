@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:galleria_app/screens/profile_srceen.dart';
+import 'package:galleria_app/screens/shop_screen.dart'; // เพิ่ม import นี้ด้านบน
 import '../constant/app_constant.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -186,11 +187,8 @@ class _HomeScreenState extends State<HomeScreen> {
           color: Colors.white,
           child: const Center(child: Text('Saved Page', style: TextStyle(fontSize: 20))),
         ),
-        // Artists Page
-        Container(
-          color: Colors.white,
-          child: const Center(child: Text('Artists Page', style: TextStyle(fontSize: 20))),
-        ),
+        // Shop Page (เปลี่ยนจาก Artists Page)
+        ShopScreen(), // เพิ่มตรงนี้แทน Container หรือ Artists Page
         // Profile Page
         const ProfileSrceen(),
       ];
@@ -208,7 +206,7 @@ class _HomeScreenState extends State<HomeScreen> {
         items: const [
           Icon(Icons.home, size: 28, color: Colors.black54),
           Icon(Icons.favorite_border, size: 28, color: Colors.black54),
-          Icon(Icons.people_outline, size: 28, color: Colors.black54),
+          Icon(Icons.storefront_outlined, size: 28, color: Colors.black54), // เปลี่ยนเป็นไอคอนร้านค้า
           Icon(Icons.person_outline, size: 28, color: Colors.black54),
         ],
         onTap: (index) {

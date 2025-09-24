@@ -1,0 +1,94 @@
+{
+    "products": [
+        {
+            "id": 1,
+            "name": "Muichiro Tokito Figure",
+            "image": "assets/images/muishop1.png",
+            "description": "Demon Slayer Muichiro Tokito PVC Figure Collectible",
+            "price": 999999.00,
+            "rating": 5.0,
+            "reviews": 120
+        },
+        {
+            "id": 2,
+            "name": "Muichiro Tokito Plush Doll",
+            "image": "assets/images/muishop2.png",
+            "description": "Soft Plush Muichiro Tokito Doll for Fans",
+            "price": 299.00,
+            "rating": 4.7,
+            "reviews": 85
+        },
+        {
+            "id": 3,
+            "name": "Muichiro Tokito Keychain",
+            "image": "assets/images/muishop3.png",
+            "description": "Cute Muichiro Tokito Acrylic Keychain",
+            "price": 89.00,
+            "rating": 4.9,
+            "reviews": 200
+        },
+        {
+            "id": 4,
+            "name": "Muichiro Tokito Action Figure",
+            "image": "assets/images/muishop4.png",
+            "description": "Articulated Muichiro Tokito Action Figure",
+            "price": 599.00,
+            "rating": 4.6,
+            "reviews": 60
+        },
+        {
+            "id": 5,
+            "name": "Muichiro Tokito Phone Stand",
+            "image": "assets/images/muishop5.png",
+            "description": "Muichiro Tokito Character Phone Stand",
+            "price": 159.00,
+            "rating": 4.5,
+            "reviews": 40
+        },
+        {
+            "id": 6,
+            "name": "Muichiro Tokito Badge",
+            "image": "assets/images/muishop6.png",
+            "description": "Demon Slayer Muichiro Tokito Metal Badge",
+            "price": 49.00,
+            "rating": 4.7,
+            "reviews": 70
+        },
+        {
+            "id": 7,
+            "name": "Muichiro Tokito Poster",
+            "image": "assets/images/muishop7.png",
+            "description": "High Quality Muichiro Tokito Wall Poster",
+            "price": 199.00,
+            "rating": 4.8,
+            "reviews": 110
+        },
+        {
+            "id": 8,
+            "name": "Muichiro Tokito Sticker Set",
+            "image": "assets/images/muishop8.png",
+            "description": "Muichiro Tokito Waterproof Sticker Set",
+            "price": 69.00,
+            "rating": 4.9,
+            "reviews": 150
+        },
+        {
+            "id": 9,
+            "name": "Muichiro Tokito Mini Figure",
+            "image": "assets/images/muishop9.png",
+            "description": "Mini Muichiro Tokito Collectible Figure",
+            "price": 129.00,
+            "rating": 4.6,
+            "reviews": 55
+        },
+        {
+            "id": 10,
+            "name": "Muichiro Tokito Cosplay Sword",
+            "image": "assets/images/muishop10.png",
+            "description": "Muichiro Tokito Demon Slayer Cosplay Sword Prop",
+            "price": 399.00,
+            "rating": 4.7,
+            "reviews": 90
+        }
+    ]
+}
