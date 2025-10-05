@@ -41,6 +41,7 @@ dependencies:
   shared_preferences: ^2.5.3
   firebase_core: ^4.1.0
   firebase_auth: ^6.0.2
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:
@@ -66,39 +67,40 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/images/nongmui.jpg
-    - assets/images/nongmui2.jpg
-    - assets/images/nongmui3.jpg
-    - assets/images/nongmui4.jpg
     - assets/images/nongmui5.jpg
-    - assets/images/nongmui6.jpg    
-    - assets/images/nongmui7.jpg
-    - assets/images/nongmui8.jpg
-    - assets/images/tanjiro.jpg
-    - assets/images/shinobu.jpg
-    - assets/images/giyu.jpg
-    - assets/images/mist_bg.png
-    - assets/images/muichiro.gif
-    - assets/images/muichiro1.gif
-    - assets/images/muichiro2.gif
     - assets/images/photo.png
     - assets/images/photo2.png
-    - assets/images/photo3.png
-    - assets/images/photo4.png
-    - assets/images/photo5.png
-    - assets/images/muishop1.png
-    - assets/images/muishop2.png
-    - assets/images/muishop3.png    
-    - assets/images/muishop4.png
-    - assets/images/muishop5.png
-    - assets/images/muishop6.png
-    - assets/images/muishop7.png
-    - assets/images/muishop8.png
-    - assets/images/muishop9.png
-    - assets/images/muishop10.png
-
-    
-
+    - assets/images/callof.png
+    - assets/images/freefire.png
+    - assets/images/pubg.png
+    - assets/images/mb.png
+    - assets/images/honkai.png
+    - assets/images/lol.png
+    - assets/images/valo.png
+    - assets/images/genshin.png
+    - assets/images/rov.png
+    - assets/images/banner.png
+    - assets/images/banner2.png
+    - assets/images/pubgposter.png
+    - assets/images/lolposter.png
+    - assets/images/valoposter.png
+    - assets/images/shop1.png
+    - assets/images/shop2.png
+    - assets/images/shop3.png
+    - assets/images/valocommu.png
+    - assets/images/lolcommu.png
+    - assets/images/pubgcommu.png
+    - assets/images/callofcommu.png
+    - assets/images/freefirecommu.png
+    - assets/images/mbcommu.png
+    - assets/images/honkaicommu.png
+    - assets/images/genshincommu.png
+    - assets/images/valotour.png
+    - assets/images/pf.jpg
+    - assets/images/ob1.png
+    - assets/images/ob2.png
+    - assets/images/ob3.png
+    - assets/images/ob4.png
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 
